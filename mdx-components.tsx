@@ -170,7 +170,12 @@ const components: MDXComponents = {
     caption,
     width,
     height,
-  }: ComponentPropsWithoutRef<"img"> & { caption?: string }) => (
+    unoptimized,
+  }: ComponentPropsWithoutRef<"img"> & {
+    caption?: string;
+    /** Serve the file exactly as saved, with no second round of compression. */
+    unoptimized?: boolean;
+  }) => (
     <figure className="my-6">
       {typeof src === "string" && width && height ? (
         <Image
@@ -180,8 +185,9 @@ const components: MDXComponents = {
           height={Number(height)}
           sizes="(max-width: 768px) 100vw, 672px"
           // See the `img` override: keep GIFs/SVGs unoptimized so animation
-          // survives.
-          unoptimized={/\.(gif|svg)$/i.test(src)}
+          // survives. Posts can also opt out, e.g. for dark photos that turn
+          // blocky when recompressed.
+          unoptimized={unoptimized || /\.(gif|svg)$/i.test(src)}
           className="h-auto w-full rounded-xl border border-border"
         />
       ) : (
