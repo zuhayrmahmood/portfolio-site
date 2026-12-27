@@ -67,7 +67,7 @@ lib/
   writing.ts            Reads/loads MDX posts
   projects.ts           Reads/loads MDX projects
 public/
-  writing/              Post images (WebP)
+  writing/              Post images (JPEG photos, WebP for the rest)
 scripts/
   webpify.sh            Converts JPEG/PNG → WebP before committing
 mdx-components.tsx      Maps markdown elements to the design system
@@ -115,10 +115,60 @@ shape — replace it with a real project or delete it.
 
 ## Adding photos
 
-Works the same for writing posts and projects. Images live in `public/` and get
-converted to **WebP** before they're committed — WebP is typically 25–35%
-smaller than JPEG and far smaller than PNG at the same visual quality, which
-keeps the repo light and the pages fast.
+Works the same for writing posts and projects. Images live in `public/`
+(`public/writing/` for posts, `public/projects/` for projects).
+
+- **Camera photos:** use the JPEG steps right below.
+- **Screenshots, graphics and other images:** use the [WebP steps](#other-images-webp).
+
+### Camera photos
+
+Don't run `webpify.sh` on these. Converting to WebP and then letting Next.js
+compress the result again made a dark night shot look blocky. Instead, save one
+high-quality JPEG and serve it exactly as it is.
+
+**1. Make a web-sized copy** (the original isn't touched). `-Z 2560` sets the
+longest side to 2560px:
+
+```bash
+sips -Z 2560 -s format jpeg -s formatOptions 92 ~/Pictures/digicam/DSC00043.JPG --out public/writing/my-shot.jpg
+```
+
+**2. Get its dimensions:**
+
+```bash
+sips -g pixelWidth -g pixelHeight public/writing/my-shot.jpg
+```
+
+**3. Add it to the `.mdx`**, one block per photo, in the order you want them:
+
+```mdx
+<Figure
+  src="/writing/my-shot.jpg"
+  alt="What's in the photo"
+  caption="Your caption"
+  width={2560}
+  height={1920}
+  unoptimized
+/>
+```
+
+`unoptimized` is what stops Next.js from compressing the photo a second time.
+For a vertical shot, `height` should be the larger number, even if `sips`
+reports it the other way round.
+
+**4. Check it** with `npm run dev`, then commit the `.jpg` and the `.mdx`.
+
+> [!NOTE]
+> `sips` keeps the photo's metadata. Phone photos often include the GPS location
+> where they were taken, so remove it before publishing one (in Preview:
+> **Tools → Show Inspector → GPS → Remove Location Info**).
+
+## Other images (WebP)
+
+These get converted to **WebP** before they're committed. WebP is typically
+25–35% smaller than JPEG and far smaller than PNG at the same visual quality,
+which keeps the repo light and the pages fast.
 
 ### 1. Drop the image in `public/`
 
@@ -147,7 +197,7 @@ Pass several files at once, and tune quality (1–100, default 80) with
 `WEBP_QUALITY` when a photo needs more detail:
 
 ```bash
-scripts/webpify.sh public/writing/*.png public/writing/*.jpg
+scripts/webpify.sh public/writing/*.png
 WEBP_QUALITY=90 scripts/webpify.sh public/writing/hero.png
 ```
 
@@ -211,8 +261,8 @@ git add public/writing/ninja-650.webp content/writing/my-post.mdx
 git commit -m "Add Ninja 650 photo"
 ```
 
-Only the `.webp` should be committed — if you still see a `.png`/`.jpg` in
-`git status`, step 2 didn't run on it.
+For these images only the `.webp` should be committed — if you still see the
+`.png`/`.jpg` in `git status`, step 2 didn't run on it.
 
 ## Configuration
 
