@@ -48,7 +48,7 @@ export default function AboutPage() {
                 at an AI company and one at a hedge-fund. Currently, I work as a
                 software developer where I&rsquo;m{" "}
                 <span className="text-foreground">
-                  exploring AI applications for traditional telephony platforms.
+                  developing software products for the travel industry.
                 </span>
               </p>
             </div>
